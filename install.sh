@@ -22,7 +22,7 @@
 
 # Built on a T1 Pro by tools/build-prebuilt.sh and published as release
 # assets; checked against these hashes before use.
-PREBUILT_URL="https://github.com/DIEHARDave/FLSUN_moonraker/releases/download/prebuilt-1"
+PREBUILT_URL="https://github.com/DIEHARDave/deltakit-moonraker/releases/download/prebuilt-1"
 PREBUILT_PY="python-3.13.16-armv7l-buster.tar.xz"
 PREBUILT_PY_SHA256="90120067c15ecee3929782556b2ec61b33d5b563061dc33e9b8b01f987249b8e"
 PREBUILT_WHEELS="moonraker-v0.11.0-wheels-cp313-armv7l.tar"
