@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/deltakit-moonraker-logo-dark.png">
+    <img src="docs/logo/deltakit-moonraker-logo.png" alt="DeltaKit Moonraker logo: a delta printer with a moonraker badge" width="520">
+  </picture>
+</p>
+
 # FLSUN_moonraker
 
 > **Easiest install: use [FLSUN_Updater](https://github.com/DIEHARDave/FLSUN_Updater).** Install FLSUN_Updater once, then turn on `flsun_moonraker` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. The manual steps under [Install](#install) still work.
