@@ -9,7 +9,7 @@
 
 *Formerly FLSUN_moonraker. Part of DeltaKit, the plugin family for the FLSun T1 and T1 Pro. Folder, plugin and macro names on the printer are unchanged.*
 
-> **Easiest install: use [FLSUN_Updater](https://github.com/DIEHARDave/deltakit-updater).** Install FLSUN_Updater once, then turn on `flsun_moonraker` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. The manual steps under [Install](#install) still work.
+> **Easiest install: use [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater).** Install DeltaKit Updater once, then turn on `flsun_moonraker` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. The manual steps under [Install](#install) still work.
 
 > **Parts:** the printers, boards, readers and other gear that go with this project are listed at [projects.die-hard.net/gear](https://projects.die-hard.net/gear) (Amazon affiliate links).
 
@@ -33,11 +33,11 @@ Current Moonraker needs Python 3.10 or newer. FLSun's image is Debian 10 with Py
 
 Python and Moonraker's compiled packages (Pillow among them) come prebuilt from this repo's [release](https://github.com/DIEHARDave/deltakit-moonraker/releases/tag/prebuilt-1), built on a T1 Pro. `install.sh` checks their SHA-256 hashes before using them. If they can't be downloaded, or `FROM_SOURCE=1` is set, it builds them on the printer instead, which adds about half an hour. The compiler is reinstalled either way, so later Moonraker updates from the update manager can build newer package versions.
 
-Moonraker components that plugins link into `~/moonraker/moonraker/components` (FLSUN_Updater, FLSUN_notify and FLSUN_Timelapse do) are linked into the new Moonraker too. On first start Moonraker converts FLSun's database to its newer format, so history, settings and update state carry over.
+Moonraker components that plugins link into `~/moonraker/moonraker/components` (DeltaKit Updater, FLSUN_notify and DeltaKit Timelapse do) are linked into the new Moonraker too. On first start Moonraker converts FLSun's database to its newer format, so history, settings and update state carry over.
 
 ## Install
 
-With [FLSUN_Updater](https://github.com/DIEHARDave/deltakit-updater): set `flsun_moonraker: yes` in `flsun_plugins.cfg`, or run `ENABLE_PLUGIN NAME=flsun_moonraker`. [FLSUN_klipper](https://github.com/DIEHARDave/deltakit-klipper) needs this plugin's Python and compiler, so install this one first, or turn both on at the same time.
+With [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater): set `flsun_moonraker: yes` in `flsun_plugins.cfg`, or run `ENABLE_PLUGIN NAME=flsun_moonraker`. [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper) needs this plugin's Python and compiler, so install this one first, or turn both on at the same time.
 
 By hand: the printer must be idle. The install takes about 10 minutes, or about 45 when building from source, and Moonraker is down only for the last minute or so.
 
@@ -61,7 +61,7 @@ The first two commands set the clock and repair certificates and git so that `gi
 
 The installer can be run again at any time. Finished steps, such as the Python build, are skipped, and Moonraker stays at whatever version the update manager last installed. `MOONRAKER_REF=<tag or branch>` before the command switches Moonraker to that version.
 
-If you use [FLSUN_Updater](https://github.com/DIEHARDave/deltakit-updater), update it first: older versions of its Moonraker component only work with FLSun's Moonraker.
+If you use [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater), update it first: older versions of its Moonraker component only work with FLSun's Moonraker.
 
 ## After installing
 
