@@ -17,6 +17,8 @@ Replaces the 2023 Moonraker that FLSun ships on the **FLSun T1 Pro** with a curr
 
 Klipper and the stock screen are not touched.
 
+> **FLSun S1 and S1 Pro: EXPERIMENTAL.** Nobody has run this on an S1 yet. The S1s have the T1 Pro's Linux board (Rockchip RV1126, Debian 10, Python 3.7, the same `/home/pi` layout), and the installer doesn't check for a T1, so it should install the same way. The prebuilt Python and packages were built on a T1 Pro for that board. If you try it, please report what happens, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues). Include `~/printer_data/logs/moonraker.log` and the installer's output.
+
 ## What it does
 
 Current Moonraker needs Python 3.10 or newer. FLSun's image is Debian 10 with Python 3.7, and FLSun deleted the compiler, the C headers and most of dpkg's file lists from it. So the installer:
