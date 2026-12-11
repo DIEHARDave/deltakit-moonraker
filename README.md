@@ -19,6 +19,8 @@ Klipper and the stock screen are not touched.
 
 > **FLSun S1 and S1 Pro: EXPERIMENTAL.** Nobody has run this on an S1 yet. The S1s have the T1 Pro's Linux board (Rockchip RV1126, Debian 10, Python 3.7, the same `/home/pi` layout), and the installer doesn't check for a T1, so it should install the same way. The prebuilt Python and packages were built on a T1 Pro for that board. If you try it, please report what happens, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues). Include `~/printer_data/logs/moonraker.log` and the installer's output.
 
+> **FLSun V400: EXPERIMENTAL, not run on a V400 yet.** The V400's Speeder Pad has a different Linux board and an older folder layout, which the install leaves in place. See [FLSun V400](#flsun-v400-experimental) first.
+
 ## What it does
 
 Current Moonraker needs Python 3.10 or newer. FLSun's image is Debian 10 with Python 3.7, and FLSun deleted the compiler, the C headers and most of dpkg's file lists from it. So the installer:
@@ -80,6 +82,36 @@ If the update manager reports **Error updating system packages**, the packages a
 Your print history, settings and update state carry over. Moonraker copies FLSun's database into its new format on first start; FLSun's original stays in `~/printer_data/database.flsun` for uninstalling.
 
 Known issue: Moonraker v0.11.0's `/server/notifiers/list` API fails with "JinjaTemplate is not JSON serializable" when a notifier has an `attach` option (FLSUN_notify's do). This is a bug in Moonraker itself, and it only affects that listing; sending notifications doesn't use it.
+
+## FLSun V400 (EXPERIMENTAL)
+
+**Nobody has run this on a V400 yet.** The V400 support is built from FLSun's Speeder Pad image V1.4. The config changes were tested on a PC against that image's `moonraker.conf`, with Moonraker v0.11.0. The database conversion couldn't be tested that way: FLSun's database is from a 32-bit ARM system and only opens on one. **Please report what happens**, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues), with the installer's output and `~/klipper_logs/moonraker.log`.
+
+The Speeder Pad runs Ubuntu 20.04 (32-bit ARM) on an Allwinner board, with FLSun's July 2022 Moonraker on Python 3.8. So on the V400 the installer:
+
+1. **Makes `~/printer_data` out of links** into FLSun's folders, which stay where they are: `config` to `~/klipper_config/printer_1`, `logs` to `~/klipper_logs`, `gcodes` to `~/gcode_files`. FLSun's factory reset, USB and printer-switch scripts keep working. [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper#the-speeder-pads-folders) and [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater#the-v400-experimental) share it.
+2. **Installs the missing `-dev` packages with apt.** Ubuntu's mirrors still work, so none of the Debian 10 repairs above are needed.
+3. **Builds Python 3.13 on the printer.** The prebuilt one is for the T1's Debian 10 and doesn't run on Ubuntu 20.04. Allow an hour or more.
+4. **Keeps FLSun's `moonraker.conf` as `moonraker.conf.flsun`**, then takes out the options current Moonraker no longer accepts (`database_path`, `config_path`, `log_path`, `enable_debug_logging`). It adds `validate_service: False` and `validate_config: False` under `[machine]`, so Moonraker doesn't rewrite FLSun's service file or move the config. `klippy_uds_address` stays, so Moonraker still finds FLSun's Klipper.
+5. **Copies FLSun's database** (`~/.moonraker_database_1`) to `~/printer_data/database`. Moonraker converts the copy on first start; FLSun's own stays as it is.
+
+FLSun's `~/moonraker` and `~/moonraker-env` are kept as `*.flsun`, as on the T1, and `moonraker.service` isn't changed.
+
+To install by hand, SSH in as `pi` with the printer idle. The password on FLSun's V1.4 image seems to be `flsun_123` (FLSun's own reset script uses it); older images use `flsun`.
+
+```sh
+cd ~
+git clone https://github.com/DIEHARDave/deltakit-moonraker.git FLSUN_moonraker
+printf '#!/bin/sh
+echo flsun_123
+' > ~/.pw && chmod 700 ~/.pw
+SUDO_ASKPASS=~/.pw nohup ~/FLSUN_moonraker/install.sh > ~/klipper_logs/flsun_moonraker.log 2>&1 &
+tail -f ~/klipper_logs/flsun_moonraker.log
+```
+
+When the log ends with `Done.`, press Ctrl+C and remove the password file with `rm ~/.pw`.
+
+Not known yet: how FLSun's Klipper (Python 2.7), KlipperScreen, Mainsail and moonraker-timelapse get on with Moonraker v0.11. The way back is the [uninstaller](#uninstall). On the V400, it puts back FLSun's `moonraker.conf` and removes the copied database and the rest of what the new Moonraker made in `~/printer_data`. Once no other DeltaKit part uses `~/printer_data`, it removes the folder too.
 
 ## Updating the prebuilt files
 
