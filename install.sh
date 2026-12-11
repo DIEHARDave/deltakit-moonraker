@@ -16,6 +16,15 @@
 # Klipper is not touched. With the prebuilt files this takes about 10
 # minutes; building from source takes about 45.
 #
+# The FLSun V400 (EXPERIMENTAL, not run on one yet): its Speeder Pad runs Ubuntu
+# 20.04 with a working apt and compiler, so steps 1 and 2 become installing the
+# missing -dev packages from Ubuntu, and Python is always built from source (the
+# prebuilt files are for the T1's Debian 10). FLSun's older folder layout gets a
+# ~/printer_data made of links into it (legacy_layout.sh; nothing is moved).
+# FLSun's database (~/.moonraker_database_1) is copied, not moved, and
+# moonraker.conf is kept as moonraker.conf.flsun before its deprecated options
+# are removed.
+#
 # Safe to re-run: finished steps are skipped. MOONRAKER_REF=<tag or
 # branch> installs another Moonraker version. FROM_SOURCE=1 skips the
 # prebuilt files.
@@ -43,6 +52,7 @@ MR_DIR="${HOME}/moonraker"
 MR_ENV="${HOME}/moonraker-env"
 DATA_DIR="${HOME}/printer_data"
 BUILD_DIR="${HOME}/.cache/flsun_moonraker"
+CONF="${DATA_DIR}/config/moonraker.conf"
 CA_BUNDLE="/etc/ssl/certs/ca-certificates.crt"
 
 # Compiler and linker; FLSun deleted their files but left them marked
@@ -62,11 +72,27 @@ RUNTIME_PACKAGES="libc6 libc-bin libssl1.1 libtinfo6 libncurses6
     libncursesw6 libuuid1"
 # Shipped by FLSun with unmet dependencies; they block every apt install.
 BROKEN_PACKAGES="librtmp-dev libvorbis-dev"
+# The V400's Ubuntu 20.04: what building Python and Moonraker's packages needs.
+# FLSun's image has the compiler and some of the headers.
+UBUNTU_PACKAGES="build-essential pkg-config libssl-dev libffi-dev zlib1g-dev
+    libsqlite3-dev libbz2-dev liblzma-dev libreadline-dev libncurses-dev
+    uuid-dev libgdbm-dev libjpeg-dev libopenjp2-7-dev libfreetype6-dev
+    libsodium-dev liblmdb-dev"
 
 msg() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 
 [ "$(id -u)" -ne 0 ] || die "run as the pi user, not root (sudo is used where needed)"
+
+# The V400's Speeder Pad: Ubuntu instead of the T1's Debian 10, and FLSun's
+# older layout (~/klipper_config/printer_1, ~/klipper_logs, ~/gcode_files),
+# for which ~/printer_data is made from links (nothing of FLSun's moves).
+UBUNTU=""
+grep -qs '^ID=ubuntu' /etc/os-release && UBUNTU=1
+[ -z "$UBUNTU" ] || FROM_SOURCE=1
+bash "${REPO_DIR}/legacy_layout.sh" setup moonraker
+LEGACY=""
+[ -f "${DATA_DIR}/.deltakit_legacy_layout" ] && LEGACY=1
 [ -d "${DATA_DIR}/config" ] || die "${DATA_DIR}/config not found"
 
 # For unattended runs: SUDO_ASKPASS=<script that prints pi's password>
@@ -84,6 +110,10 @@ print_state() {
 case "$(print_state)" in
     printing|paused) die "a print is running; run this after it finishes" ;;
 esac
+
+# Steps 1 and 2 on the T1's Debian 10, up to the Python section. The V400's
+# Ubuntu needs none of these repairs: see the else branch there.
+if [ -z "$UBUNTU" ]; then
 
 # Clock, certificates and git https support, shared with the other FLSun
 # plugins; see prepare.sh.
@@ -179,6 +209,23 @@ if [ ! -f /var/lib/dpkg/info/ucf.templates ]; then
     sudo apt-get update -q
     apt_prefetch --reinstall ucf && apt_get install --reinstall ucf \
         || die "apt couldn't reinstall ucf"
+fi
+
+else
+    # The V400's Ubuntu 20.04: apt and the compiler work; install the -dev
+    # packages that are missing.
+    missing=""
+    for pkg in $UBUNTU_PACKAGES; do
+        dpkg-query -W -f='${Status}' "$pkg" 2> /dev/null | grep -q "ok installed" \
+            || missing="$missing $pkg"
+    done
+    if [ -n "$missing" ]; then
+        msg "Installing the build packages:$missing"
+        sudo apt-get update -q
+        # shellcheck disable=SC2086
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $missing \
+            || die "apt couldn't install the build packages"
+    fi
 fi
 
 # ------------------------------------------------------------- Python
@@ -308,6 +355,30 @@ msg "Updating the PolicyKit rules Moonraker uses to restart services"
 (cd "$NEW_DIR" && ./scripts/set-policykit-rules.sh --disable-systemctl) > /dev/null \
     || msg "PolicyKit rules not updated; service restarts from Moonraker may ask for sudo"
 
+# The V400's moonraker.conf (FLSun's, kept as moonraker.conf.flsun for
+# uninstall.sh) names FLSun's database and folders with options that are
+# deprecated now. Moonraker would fall back to the database_path folder and
+# convert FLSun's own database there, so they go; the printer_data links lead
+# to the same folders. Install validation is switched off: it would rewrite
+# FLSun's service file and move the config. klippy_uds_address stays
+# (/tmp/klippy_uds-1, where FLSun's Klipper listens).
+# Sets LEGACY_DB to FLSun's database folder. test/test_legacy_conf.sh runs it.
+legacy_conf() {
+    local db
+    LEGACY_DB="${HOME}/.moonraker_database_1"
+    [ -e "${CONF}.flsun" ] || cp -a "$CONF" "${CONF}.flsun"
+    # Moonraker rewrites its last-good copy of the config; keep FLSun's.
+    local bkp="${DATA_DIR}/config/.moonraker.conf.bkp"
+    if [ -f "$bkp" ] && [ ! -e "${bkp}.flsun" ]; then cp -a "$bkp" "${bkp}.flsun"; fi
+    db=$(sed -n 's/^[[:space:]]*database_path[[:space:]]*[:=][[:space:]]*\([^#[:space:]]*\).*/\1/p' "${CONF}.flsun" | head -1)
+    [ -z "$db" ] || LEGACY_DB="${db/#\~/$HOME}"
+    sed -i -E '/^[[:space:]]*(database_path|config_path|log_path|enable_debug_logging)[[:space:]]*[:=]/d' "$CONF"
+    if ! grep -q '^\[machine\]' "$CONF"; then
+        printf '\n# Added by deltakit-moonraker: keep FLSun'"'"'s service file and folders as they are.\n[machine]\nvalidate_service: False\nvalidate_config: False\n' >> "$CONF"
+    fi
+}
+[ -z "$LEGACY" ] || legacy_conf
+
 if [ "$NEW_DIR" != "$MR_DIR" ]; then
     msg "Switching to the new Moonraker"
     sudo systemctl stop moonraker
@@ -316,7 +387,13 @@ if [ "$NEW_DIR" != "$MR_DIR" ]; then
     [ -e "${MR_DIR}.flsun" ] || mv "$MR_DIR" "${MR_DIR}.flsun"
     [ -e "${MR_ENV}.flsun" ] || mv "$MR_ENV" "${MR_ENV}.flsun"
     rm -rf "$MR_DIR" "$MR_ENV"
-    if [ ! -e "${DATA_DIR}/database.flsun" ]; then
+    if [ -n "$LEGACY" ]; then
+        # The V400: FLSun's database stays where FLSun's Moonraker keeps it; the
+        # new Moonraker gets a copy and converts that to SQLite on first start.
+        if [ ! -e "${DATA_DIR}/database" ]; then
+            cp -a "$LEGACY_DB" "${DATA_DIR}/database"
+        fi
+    elif [ ! -e "${DATA_DIR}/database.flsun" ]; then
         cp -a "${DATA_DIR}/database" "${DATA_DIR}/database.flsun"
     fi
     mv "$NEW_DIR" "$MR_DIR"
@@ -333,7 +410,7 @@ for _ in $(seq 60); do
     [ -n "$info" ] && break
     sleep 2
 done
-[ -n "$info" ] || die "Moonraker didn't start; see ${DATA_DIR}/logs/moonraker.log. uninstall.sh puts FLSun's version back."
+[ -n "$info" ] || die "Moonraker didn't start; see its log in ${DATA_DIR}/logs. uninstall.sh puts FLSun's version back."
 echo "$info" | "$PY_BIN" -c '
 import json, sys
 r = json.load(sys.stdin)["result"]
