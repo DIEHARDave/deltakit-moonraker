@@ -13,13 +13,13 @@
 
 > **Parts:** the printers, boards, readers and other gear that go with this project are listed at [projects.die-hard.net/gear](https://projects.die-hard.net/gear) (Amazon affiliate links).
 
-Replaces the 2023 Moonraker that FLSun ships on the **FLSun T1 Pro** with a current upstream release ([Moonraker v0.11.0](https://github.com/Arksine/moonraker/releases/tag/v0.11.0)), updated afterwards from Mainsail's or Fluidd's update manager like any other Moonraker.
+Replaces the 2023 Moonraker that FLSun ships on the **FLSun T1 Pro and the regular (non-Pro) T1** with a current upstream release ([Moonraker v0.11.0](https://github.com/Arksine/moonraker/releases/tag/v0.11.0)), updated afterwards from Mainsail's or Fluidd's update manager like any other Moonraker.
 
 Klipper and the stock screen are not touched.
 
 > **FLSun S1 and S1 Pro: EXPERIMENTAL.** Nobody has run this on an S1 yet. The S1s have the same kind of Linux board as the T1 Pro (Rockchip RV1126 family, armv7, Debian 10, Python 3.7, the same `/home/pi` layout), and the installer doesn't check for a T1, so it should install the same way. The prebuilt Python and packages were built on a T1 Pro for that board. If you try it, please report what happens, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues). Include `~/printer_data/logs/moonraker.log` and the installer's output.
 
-> **FLSun V400: EXPERIMENTAL, not run on a V400 yet.** The V400's Speeder Pad has a different Linux board and an older folder layout, which the install leaves in place. See [FLSun V400](#flsun-v400-experimental) first.
+> **FLSun V400 (Speeder Pad): supported, tested on a real V400.** Moonraker v0.11.0, built from source on the printer, runs on a V400, with FLSun's database converted on first start. The Speeder Pad has a different Linux board and an older folder layout, which the install leaves in place. See [FLSun V400](#flsun-v400-speeder-pad) first.
 
 ## What it does
 
@@ -83,13 +83,13 @@ Your print history, settings and update state carry over. Moonraker copies FLSun
 
 Known issue: Moonraker v0.11.0's `/server/notifiers/list` API fails with "JinjaTemplate is not JSON serializable" when a notifier has an `attach` option (FLSUN_notify's do). This is a bug in Moonraker itself, and it only affects that listing; sending notifications doesn't use it.
 
-## FLSun V400 (EXPERIMENTAL)
+## FLSun V400 (Speeder Pad)
 
-**Nobody has run this on a V400 yet.** The V400 support is built from FLSun's Speeder Pad image V1.4. The config changes were tested on a PC against that image's `moonraker.conf`, with Moonraker v0.11.0. The database conversion couldn't be tested that way: FLSun's database is from a 32-bit ARM system and only opens on one. **Please report what happens**, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues), with the installer's output and `~/klipper_logs/moonraker.log`.
+**Tested on a real V400.** The V400 support is built from FLSun's Speeder Pad image V1.4. Moonraker v0.11.0 was built from source on a real V400 and came up connected to Klipper, with FLSun's database converted on first start. **Reports are still welcome**, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues), with the installer's output and `~/klipper_logs/moonraker.log`.
 
 The Speeder Pad runs Ubuntu 20.04 (32-bit ARM) on an Allwinner board, with FLSun's July 2022 Moonraker on Python 3.8. So on the V400 the installer:
 
-1. **Makes `~/printer_data` out of links** into FLSun's folders, which stay where they are: `config` to `~/klipper_config/printer_1`, `logs` to `~/klipper_logs`, `gcodes` to `~/gcode_files`. FLSun's factory reset, USB and printer-switch scripts keep working. [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper#the-speeder-pads-folders) and [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater#the-v400-experimental) share it.
+1. **Makes `~/printer_data` out of links** into FLSun's folders, which stay where they are: `config` to `~/klipper_config/printer_1`, `logs` to `~/klipper_logs`, `gcodes` to `~/gcode_files`. FLSun's factory reset, USB and printer-switch scripts keep working. [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper#the-speeder-pads-folders) and [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater#the-v400-speeder-pad) share it.
 2. **Installs the missing `-dev` packages with apt.** Ubuntu's mirrors still work, so none of the Debian 10 repairs above are needed.
 3. **Builds Python 3.13 on the printer.** The prebuilt one is for the T1's Debian 10 and doesn't run on Ubuntu 20.04. Allow an hour or more.
 4. **Keeps FLSun's `moonraker.conf` as `moonraker.conf.flsun`**, then takes out the options current Moonraker no longer accepts (`database_path`, `config_path`, `log_path`, `enable_debug_logging`). It adds `validate_service: False` and `validate_config: False` under `[machine]`, so Moonraker doesn't rewrite FLSun's service file or move the config. `klippy_uds_address` stays, so Moonraker still finds FLSun's Klipper.
