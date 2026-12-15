@@ -17,7 +17,7 @@ Replaces the 2023 Moonraker that FLSun ships on the **FLSun T1 Pro** with a curr
 
 Klipper and the stock screen are not touched.
 
-> **FLSun S1 and S1 Pro: EXPERIMENTAL.** Nobody has run this on an S1 yet. The S1s have the T1 Pro's Linux board (Rockchip RV1126, Debian 10, Python 3.7, the same `/home/pi` layout), and the installer doesn't check for a T1, so it should install the same way. The prebuilt Python and packages were built on a T1 Pro for that board. If you try it, please report what happens, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues). Include `~/printer_data/logs/moonraker.log` and the installer's output.
+> **FLSun S1 and S1 Pro: EXPERIMENTAL.** Nobody has run this on an S1 yet. The S1s have the same kind of Linux board as the T1 Pro (Rockchip RV1126 family, armv7, Debian 10, Python 3.7, the same `/home/pi` layout), and the installer doesn't check for a T1, so it should install the same way. The prebuilt Python and packages were built on a T1 Pro for that board. If you try it, please report what happens, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues). Include `~/printer_data/logs/moonraker.log` and the installer's output.
 
 > **FLSun V400: EXPERIMENTAL, not run on a V400 yet.** The V400's Speeder Pad has a different Linux board and an older folder layout, which the install leaves in place. See [FLSun V400](#flsun-v400-experimental) first.
 
