@@ -16,10 +16,11 @@
 # Klipper is not touched. With the prebuilt files this takes about 10
 # minutes; building from source takes about 45.
 #
-# The FLSun V400 (EXPERIMENTAL, not run on one yet): its Speeder Pad runs Ubuntu
-# 20.04 with a working apt and compiler, so steps 1 and 2 become installing the
-# missing -dev packages from Ubuntu, and Python is always built from source (the
-# prebuilt files are for the T1's Debian 10). FLSun's older folder layout gets a
+# The FLSun V400 (EXPERIMENTAL): its Speeder Pad runs Ubuntu 20.04 with a
+# working apt and compiler, so steps 1 and 2 become installing the missing -dev
+# packages from Ubuntu, and Python and Moonraker's packages come from this
+# repo's Ubuntu prebuilt assets (built on a V400; the buster ones are the T1's),
+# falling back to a source build if they're missing. FLSun's older layout gets a
 # ~/printer_data made of links into it (legacy_layout.sh; nothing is moved).
 # FLSun's database (~/.moonraker_database_1) is copied, not moved, and
 # moonraker.conf is kept as moonraker.conf.flsun before its deprecated options
@@ -36,6 +37,14 @@ PREBUILT_PY="python-3.13.16-armv7l-buster.tar.xz"
 PREBUILT_PY_SHA256="90120067c15ecee3929782556b2ec61b33d5b563061dc33e9b8b01f987249b8e"
 PREBUILT_WHEELS="moonraker-v0.11.0-wheels-cp313-armv7l.tar"
 PREBUILT_WHEELS_SHA256="27bee18a64e8788dec81feee3030fc5717d6be53d5666afecc4d198bcdad4727"
+# The V400's Speeder Pad is Ubuntu 20.04, not the T1 family's Debian 10, so it
+# needs its own Python (different glibc) and wheels (linked against Ubuntu's
+# libraries). Selected over the buster assets above when this is a V400; built
+# on a V400 by tools/build-prebuilt.sh.
+PREBUILT_PY_UBUNTU="python-3.13.16-armv7l-ubuntu2004.tar.xz"
+PREBUILT_PY_UBUNTU_SHA256="8da85ce784de23f6fe4518e776442b84e60450cd65bdf013298320f5b9aa91d0"
+PREBUILT_WHEELS_UBUNTU="moonraker-v0.11.0-wheels-cp313-armv7l-ubuntu2004.tar"
+PREBUILT_WHEELS_UBUNTU_SHA256="e49cd1d66f6c157a7cf27c19a8eaeaa7ef02ebaac31377e70991035c484325bc"
 
 set -e
 # Say where an unexpected failure stopped the install.
@@ -89,7 +98,16 @@ die() { printf '\033[1;31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 # for which ~/printer_data is made from links (nothing of FLSun's moves).
 UBUNTU=""
 grep -qs '^ID=ubuntu' /etc/os-release && UBUNTU=1
-[ -z "$UBUNTU" ] || FROM_SOURCE=1
+# The V400 (Ubuntu) uses its own prebuilt files; the ones at the top are the
+# T1 family's Debian 10 build and won't run here. If the download fails or the
+# prebuilt Python doesn't run, the Python section still falls back to building
+# from source, and FROM_SOURCE=1 forces that fallback.
+if [ -n "$UBUNTU" ]; then
+    PREBUILT_PY="$PREBUILT_PY_UBUNTU"
+    PREBUILT_PY_SHA256="$PREBUILT_PY_UBUNTU_SHA256"
+    PREBUILT_WHEELS="$PREBUILT_WHEELS_UBUNTU"
+    PREBUILT_WHEELS_SHA256="$PREBUILT_WHEELS_UBUNTU_SHA256"
+fi
 bash "${REPO_DIR}/legacy_layout.sh" setup moonraker
 LEGACY=""
 [ -f "${DATA_DIR}/.deltakit_legacy_layout" ] && LEGACY=1

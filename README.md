@@ -19,7 +19,7 @@ Klipper and the stock screen are not touched.
 
 > **FLSun S1 and S1 Pro: EXPERIMENTAL.** Nobody has run this on an S1 yet. The S1s have the same kind of Linux board as the T1 Pro (Rockchip RV1126 family, armv7, Debian 10, Python 3.7, the same `/home/pi` layout), and the installer doesn't check for a T1, so it should install the same way. The prebuilt Python and packages were built on a T1 Pro for that board. If you try it, please report what happens, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues). Include `~/printer_data/logs/moonraker.log` and the installer's output.
 
-> **FLSun V400 (Speeder Pad): supported, tested on a real V400.** Moonraker v0.11.0, built from source on the printer, runs on a V400, with FLSun's database converted on first start. The Speeder Pad has a different Linux board and an older folder layout, which the install leaves in place. See [FLSun V400](#flsun-v400-speeder-pad) first.
+> **FLSun V400 (Speeder Pad): supported, tested on a real V400.** Moonraker v0.11.0 runs on a V400, with FLSun's database converted on first start. Python and the packages come from this repo's Ubuntu prebuilt, falling back to a source build. The Speeder Pad has a different Linux board and an older folder layout, which the install leaves in place. See [FLSun V400](#flsun-v400-speeder-pad) first.
 
 ## What it does
 
@@ -33,7 +33,7 @@ Current Moonraker needs Python 3.10 or newer. FLSun's image is Debian 10 with Py
 4. **Installs Moonraker from git** into `~/moonraker`, with a new `~/moonraker-env`.
 5. **Moves FLSun's Moonraker aside.** `~/moonraker`, `~/moonraker-env` and the database are kept as `~/moonraker.flsun`, `~/moonraker-env.flsun` and `~/printer_data/database.flsun`.
 
-Python and Moonraker's compiled packages (Pillow among them) come prebuilt from this repo's [release](https://github.com/DIEHARDave/deltakit-moonraker/releases/tag/prebuilt-1), built on a T1 Pro. `install.sh` checks their SHA-256 hashes before using them. If they can't be downloaded, or `FROM_SOURCE=1` is set, it builds them on the printer instead, which adds about half an hour. The compiler is reinstalled either way, so later Moonraker updates from the update manager can build newer package versions.
+Python and Moonraker's compiled packages (Pillow among them) come prebuilt from this repo's [release](https://github.com/DIEHARDave/deltakit-moonraker/releases/tag/prebuilt-1): a Debian 10 build for the T1 family, and an Ubuntu 20.04 build for the V400 (the two can't share one, as the glibc and linked libraries differ). `install.sh` picks the one for the printer and checks its SHA-256 hashes before using it. If they can't be downloaded, don't run, or `FROM_SOURCE=1` is set, it builds them on the printer instead, which adds about half an hour. The compiler is reinstalled either way, so later Moonraker updates from the update manager can build newer package versions.
 
 Moonraker components that plugins link into `~/moonraker/moonraker/components` (DeltaKit Updater, FLSUN_notify and DeltaKit Timelapse do) are linked into the new Moonraker too. On first start Moonraker converts FLSun's database to its newer format, so history, settings and update state carry over.
 
@@ -85,13 +85,13 @@ Known issue: Moonraker v0.11.0's `/server/notifiers/list` API fails with "JinjaT
 
 ## FLSun V400 (Speeder Pad)
 
-**Tested on a real V400.** The V400 support is built from FLSun's Speeder Pad image V1.4. Moonraker v0.11.0 was built from source on a real V400 and came up connected to Klipper, with FLSun's database converted on first start. **Reports are still welcome**, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues), with the installer's output and `~/klipper_logs/moonraker.log`.
+**Tested on a real V400.** The V400 support is built from FLSun's Speeder Pad image V1.4. Moonraker v0.11.0 came up on a real V400 connected to Klipper, with FLSun's database converted on first start. **Reports are still welcome**, problems or success, in an [issue](https://github.com/DIEHARDave/deltakit-moonraker/issues), with the installer's output and `~/klipper_logs/moonraker.log`.
 
 The Speeder Pad runs Ubuntu 20.04 (32-bit ARM) on an Allwinner board, with FLSun's July 2022 Moonraker on Python 3.8. So on the V400 the installer:
 
 1. **Makes `~/printer_data` out of links** into FLSun's folders, which stay where they are: `config` to `~/klipper_config/printer_1`, `logs` to `~/klipper_logs`, `gcodes` to `~/gcode_files`. FLSun's factory reset, USB and printer-switch scripts keep working. [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper#the-speeder-pads-folders) and [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater#the-v400-speeder-pad) share it.
 2. **Installs the missing `-dev` packages with apt.** Ubuntu's mirrors still work, so none of the Debian 10 repairs above are needed.
-3. **Builds Python 3.13 on the printer.** The prebuilt one is for the T1's Debian 10 and doesn't run on Ubuntu 20.04. Allow an hour or more.
+3. **Installs Python 3.13** from this repo's Ubuntu prebuilt (a separate build from the T1 family's Debian 10 one, which won't run on Ubuntu 20.04). If it can't be downloaded or doesn't run, it builds from source instead; allow an hour or more.
 4. **Keeps FLSun's `moonraker.conf` as `moonraker.conf.flsun`**, then takes out the options current Moonraker no longer accepts (`database_path`, `config_path`, `log_path`, `enable_debug_logging`). It adds `validate_service: False` and `validate_config: False` under `[machine]`, so Moonraker doesn't rewrite FLSun's service file or move the config. `klippy_uds_address` stays, so Moonraker still finds FLSun's Klipper.
 5. **Copies FLSun's database** (`~/.moonraker_database_1`) to `~/printer_data/database`. Moonraker converts the copy on first start; FLSun's own stays as it is.
 
@@ -115,7 +115,7 @@ Not known yet: how FLSun's Klipper (Python 2.7), KlipperScreen, Mainsail and moo
 
 ## Updating the prebuilt files
 
-When a new Moonraker release changes its package versions, install it on a T1 Pro with `MOONRAKER_REF=<tag> ~/FLSUN_moonraker/install.sh`, then run `~/FLSUN_moonraker/tools/build-prebuilt.sh`. It writes the Python and wheel archives to `~/prebuilt` and prints their hashes. Publish them as a new release, then update `PREBUILT_URL`, the file names and the hashes at the top of `install.sh`. Until then, installs still work: pip uses the wheels that match and builds the rest.
+When a new Moonraker release changes its package versions, install it with `MOONRAKER_REF=<tag> ~/FLSUN_moonraker/install.sh`, then run `~/FLSUN_moonraker/tools/build-prebuilt.sh`. It writes the Python and wheel archives to `~/prebuilt`, named for the printer's OS, and prints their hashes. Build on a **T1 Pro** for the `buster` assets and on a **V400** for the `ubuntu2004` assets (each family needs its own: the glibc and linked libraries differ). Publish them to the release `PREBUILT_URL` points at, then update the file names and hashes at the top of `install.sh` — the buster ones in `PREBUILT_PY`/`PREBUILT_WHEELS`, the Ubuntu ones in `PREBUILT_PY_UBUNTU`/`PREBUILT_WHEELS_UBUNTU`. Until then, installs still work: pip uses the wheels that match and builds the rest.
 
 ## Uninstall
 
