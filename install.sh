@@ -394,6 +394,12 @@ legacy_conf() {
     if ! grep -q '^\[machine\]' "$CONF"; then
         printf '\n# Added by deltakit-moonraker: keep FLSun'"'"'s service file and folders as they are.\n[machine]\nvalidate_service: False\nvalidate_config: False\n' >> "$CONF"
     fi
+    # FLSun's older V400 moonraker.conf doesn't track Mainsail in Software
+    # Update, unlike the T1's. Add the standard web entry (Mainsail ships a
+    # ~/mainsail/.version Moonraker reads) so it's listed and updatable too.
+    if ! grep -q '^\[update_manager mainsail\]' "$CONF"; then
+        printf '\n# Added by deltakit-moonraker: Mainsail in Software Update (like the T1).\n[update_manager mainsail]\ntype: web\nchannel: stable\nrepo: mainsail-crew/mainsail\npath: ~/mainsail\n' >> "$CONF"
+    fi
 }
 [ -z "$LEGACY" ] || legacy_conf
 
