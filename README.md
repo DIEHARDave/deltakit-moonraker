@@ -39,7 +39,7 @@ Moonraker components that plugins link into `~/moonraker/moonraker/components` (
 
 ## Install
 
-With [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater): set `flsun_moonraker: yes` in `flsun_plugins.cfg`, or run `ENABLE_PLUGIN NAME=flsun_moonraker`. [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper) needs this plugin's Python and compiler, so install this one first, or turn both on at the same time.
+With [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater): set `flsun_moonraker: yes` in `deltakit_plugins.cfg`, or run `ENABLE_PLUGIN NAME=flsun_moonraker`. [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper) needs this plugin's Python and compiler, so install this one first, or turn both on at the same time.
 
 By hand: the printer must be idle. The install takes about 10 minutes, or about 45 when building from source, and Moonraker is down only for the last minute or so.
 
