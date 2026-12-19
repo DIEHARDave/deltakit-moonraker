@@ -1,6 +1,6 @@
 #!/bin/bash
 # Replaces FLSun's 2023 Moonraker on the T1 Pro with an upstream release.
-# Run as the pi user from the cloned repo: ~/FLSUN_moonraker/install.sh
+# Run as the pi user from the cloned repo: ~/deltakit-moonraker/install.sh
 #
 # FLSun's image ships Python 3.7 (Moonraker now needs 3.10 or newer) and
 # has deleted the compiler, the headers and most of dpkg's file lists, so
@@ -445,4 +445,4 @@ for w in r.get("warnings", []):
     print("    warning:", w)
 '
 
-msg "Done. FLSun's Moonraker is kept in ~/moonraker.flsun; ~/FLSUN_moonraker/uninstall.sh puts it back."
+msg "Done. FLSun's Moonraker is kept in ~/moonraker.flsun; ~/deltakit-moonraker/uninstall.sh puts it back."

@@ -7,9 +7,9 @@
 
 # DeltaKit Moonraker (deltakit-moonraker)
 
-*Formerly FLSUN_moonraker. Part of DeltaKit, the plugin family for the FLSun T1 and T1 Pro. Folder, plugin and macro names on the printer are unchanged.*
+*Formerly FLSUN_moonraker. Part of DeltaKit, the plugin family for the FLSun T1 and T1 Pro. An existing install keeps working: the DeltaKit Updater renames the folder (`~/FLSUN_moonraker` to `~/deltakit-moonraker`) and the plugin name (`flsun_moonraker` to `deltakit-moonraker`) on its next run, leaving a link behind and accepting the old name for good.*
 
-> **Easiest install: use [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater).** Install DeltaKit Updater once, then turn on `flsun_moonraker` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. The manual steps under [Install](#install) still work.
+> **Easiest install: use [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater).** Install DeltaKit Updater once, then turn on **DeltaKit Moonraker** in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. The manual steps under [Install](#install) still work.
 
 > **Parts:** the printers, boards, readers and other gear that go with this project are listed at [projects.die-hard.net/gear](https://projects.die-hard.net/gear) (Amazon affiliate links).
 
@@ -49,17 +49,17 @@ SSH into the printer as `pi` (the default password is `1`), then:
 sudo ntpdate -u -b time.google.com
 curl -fsSL --cacert /etc/ssl/certs/ca-certificates.crt https://raw.githubusercontent.com/DIEHARDave/deltakit-moonraker/main/prepare.sh | bash
 cd ~
-git clone https://github.com/DIEHARDave/deltakit-moonraker.git FLSUN_moonraker
+git clone https://github.com/DIEHARDave/deltakit-moonraker.git deltakit-moonraker
 printf '#!/bin/sh
 echo 1
 ' > ~/.pw && chmod 700 ~/.pw
-SUDO_ASKPASS=~/.pw nohup ~/FLSUN_moonraker/install.sh > ~/printer_data/logs/flsun_moonraker.log 2>&1 &
-tail -f ~/printer_data/logs/flsun_moonraker.log
+SUDO_ASKPASS=~/.pw nohup ~/deltakit-moonraker/install.sh > ~/printer_data/logs/deltakit-moonraker.log 2>&1 &
+tail -f ~/printer_data/logs/deltakit-moonraker.log
 ```
 
 When the log ends with `Done.`, press Ctrl+C and remove the password file with `rm ~/.pw`.
 
-The first two commands set the clock and repair certificates and git so that `git clone` works. `nohup` keeps the install going if the SSH session drops, and `tail` follows it (Ctrl+C stops following, not the install). The installer uses `sudo`, and a build from source outlasts sudo's 15-minute password cache, so `SUDO_ASKPASS` hands it `pi`'s password (change the `1` if you changed it). If you'd rather type it, run `~/FLSUN_moonraker/install.sh` on its own and stay connected; it asks when it needs it.
+The first two commands set the clock and repair certificates and git so that `git clone` works. `nohup` keeps the install going if the SSH session drops, and `tail` follows it (Ctrl+C stops following, not the install). The installer uses `sudo`, and a build from source outlasts sudo's 15-minute password cache, so `SUDO_ASKPASS` hands it `pi`'s password (change the `1` if you changed it). If you'd rather type it, run `~/deltakit-moonraker/install.sh` on its own and stay connected; it asks when it needs it.
 
 The installer can be run again at any time. Finished steps, such as the Python build, are skipped, and Moonraker stays at whatever version the update manager last installed. `MOONRAKER_REF=<tag or branch>` before the command switches Moonraker to that version.
 
@@ -101,12 +101,12 @@ To install by hand, SSH in as `pi` with the printer idle. The password on FLSun'
 
 ```sh
 cd ~
-git clone https://github.com/DIEHARDave/deltakit-moonraker.git FLSUN_moonraker
+git clone https://github.com/DIEHARDave/deltakit-moonraker.git deltakit-moonraker
 printf '#!/bin/sh
 echo flsun_123
 ' > ~/.pw && chmod 700 ~/.pw
-SUDO_ASKPASS=~/.pw nohup ~/FLSUN_moonraker/install.sh > ~/klipper_logs/flsun_moonraker.log 2>&1 &
-tail -f ~/klipper_logs/flsun_moonraker.log
+SUDO_ASKPASS=~/.pw nohup ~/deltakit-moonraker/install.sh > ~/klipper_logs/deltakit-moonraker.log 2>&1 &
+tail -f ~/klipper_logs/deltakit-moonraker.log
 ```
 
 When the log ends with `Done.`, press Ctrl+C and remove the password file with `rm ~/.pw`.
@@ -115,13 +115,13 @@ Not known yet: how FLSun's Klipper (Python 2.7), KlipperScreen, Mainsail and moo
 
 ## Updating the prebuilt files
 
-When a new Moonraker release changes its package versions, install it with `MOONRAKER_REF=<tag> ~/FLSUN_moonraker/install.sh`, then run `~/FLSUN_moonraker/tools/build-prebuilt.sh`. It writes the Python and wheel archives to `~/prebuilt`, named for the printer's OS, and prints their hashes. Build on a **T1 Pro** for the `buster` assets and on a **V400** for the `ubuntu2004` assets (each family needs its own: the glibc and linked libraries differ). Publish them to the release `PREBUILT_URL` points at, then update the file names and hashes at the top of `install.sh` — the buster ones in `PREBUILT_PY`/`PREBUILT_WHEELS`, the Ubuntu ones in `PREBUILT_PY_UBUNTU`/`PREBUILT_WHEELS_UBUNTU`. Until then, installs still work: pip uses the wheels that match and builds the rest.
+When a new Moonraker release changes its package versions, install it with `MOONRAKER_REF=<tag> ~/deltakit-moonraker/install.sh`, then run `~/deltakit-moonraker/tools/build-prebuilt.sh`. It writes the Python and wheel archives to `~/prebuilt`, named for the printer's OS, and prints their hashes. Build on a **T1 Pro** for the `buster` assets and on a **V400** for the `ubuntu2004` assets (each family needs its own: the glibc and linked libraries differ). Publish them to the release `PREBUILT_URL` points at, then update the file names and hashes at the top of `install.sh` — the buster ones in `PREBUILT_PY`/`PREBUILT_WHEELS`, the Ubuntu ones in `PREBUILT_PY_UBUNTU`/`PREBUILT_WHEELS_UBUNTU`. Until then, installs still work: pip uses the wheels that match and builds the rest.
 
 ## Uninstall
 
 ```sh
-~/FLSUN_moonraker/uninstall.sh
-rm -rf ~/FLSUN_moonraker
+~/deltakit-moonraker/uninstall.sh
+rm -rf ~/deltakit-moonraker
 ```
 
 This puts FLSun's Moonraker, its venv and its database back. Anything Moonraker saved after the switch, such as print history and settings, is lost. Python 3.13, the compiler, the archive.debian.org apt sources and the camera-library holds stay; they don't affect FLSun's software.

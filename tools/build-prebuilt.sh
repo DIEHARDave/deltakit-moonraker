@@ -1,8 +1,8 @@
 #!/bin/bash
 # Packs the prebuilt files install.sh downloads, from a printer that
-# FLSUN_moonraker has already installed on (so Python is built and
+# DeltaKit Moonraker has already installed on (so Python is built and
 # Moonraker's packages are compiled). Run as pi:
-#   ~/FLSUN_moonraker/tools/build-prebuilt.sh
+#   ~/deltakit-moonraker/tools/build-prebuilt.sh
 # The asset names carry the OS, so one GitHub release can hold a build for
 # each printer family (the T1 family is Debian 10 "buster", the V400's
 # Speeder Pad is Ubuntu 20.04 "ubuntu2004"); build on a T1 Pro for buster

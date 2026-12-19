@@ -64,4 +64,4 @@ if [ -f "${DATA_DIR}/.deltakit_legacy_layout" ]; then
     bash "${REPO_DIR}/legacy_layout.sh" remove moonraker
 fi
 
-msg "Done. Delete ~/FLSUN_moonraker to finish."
+msg "Done. Delete ~/deltakit-moonraker to finish."
