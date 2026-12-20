@@ -7,7 +7,7 @@
 
 # DeltaKit Moonraker (deltakit-moonraker)
 
-*Formerly FLSUN_moonraker. Part of DeltaKit, the plugin family for the FLSun T1 and T1 Pro. An existing install keeps working: the DeltaKit Updater renames the folder (`~/FLSUN_moonraker` to `~/deltakit-moonraker`) and the plugin name (`flsun_moonraker` to `deltakit-moonraker`) on its next run, leaving a link behind and accepting the old name for good.*
+*Formerly FLSUN_moonraker. Part of DeltaKit, the plugin family for FLSun printers. An existing install keeps working: the DeltaKit Updater renames the folder (`~/FLSUN_moonraker` to `~/deltakit-moonraker`) and the plugin name (`flsun_moonraker` to `deltakit-moonraker`) on its next run, leaving a link behind and accepting the old name for good.*
 
 > **Easiest install: use [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater).** Install DeltaKit Updater once, then turn on **DeltaKit Moonraker** in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. The manual steps under [Install](#install) still work.
 
