@@ -34,6 +34,8 @@ for link in "${MR_DIR}/moonraker/components"/*; do
     ln -sfn "$(readlink "$link")" "${MR_DIR}.flsun/moonraker/components/$(basename "$link")"
 done
 rm -rf "$MR_DIR" "$MR_ENV"
+# The packages keep_packages.sh kept for Moonraker updates.
+rm -rf "${HOME}/.local/share/deltakit-moonraker"
 mv "${MR_DIR}.flsun" "$MR_DIR"
 mv "${MR_ENV}.flsun" "$MR_ENV"
 

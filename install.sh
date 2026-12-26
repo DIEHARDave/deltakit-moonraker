@@ -10,7 +10,8 @@
 #   3. installs Python into /usr/local (python3.13, beside the system 3.7),
 #      prebuilt from this repo's release, or built from source,
 #   4. installs Moonraker from git into ~/moonraker with its own venv,
-#      using the release's prebuilt packages where the versions match,
+#      using the release's prebuilt packages, which are kept for later
+#      Moonraker updates (keep_packages.sh),
 #   5. keeps FLSun's ~/moonraker, ~/moonraker-env and database as *.flsun
 #      so uninstall.sh can put them back.
 # Klipper is not touched. With the prebuilt files this takes about 10
@@ -30,22 +31,6 @@
 # branch> installs another Moonraker version. FROM_SOURCE=1 skips the
 # prebuilt files.
 
-# Built on a T1 Pro by tools/build-prebuilt.sh and published as release
-# assets; checked against these hashes before use.
-PREBUILT_URL="https://github.com/DIEHARDave/deltakit-moonraker/releases/download/prebuilt-1"
-PREBUILT_PY="python-3.13.16-armv7l-buster.tar.xz"
-PREBUILT_PY_SHA256="90120067c15ecee3929782556b2ec61b33d5b563061dc33e9b8b01f987249b8e"
-PREBUILT_WHEELS="moonraker-v0.11.0-wheels-cp313-armv7l.tar"
-PREBUILT_WHEELS_SHA256="27bee18a64e8788dec81feee3030fc5717d6be53d5666afecc4d198bcdad4727"
-# The V400's Speeder Pad is Ubuntu 20.04, not the T1 family's Debian 10, so it
-# needs its own Python (different glibc) and wheels (linked against Ubuntu's
-# libraries). Selected over the buster assets above when this is a V400; built
-# on a V400 by tools/build-prebuilt.sh.
-PREBUILT_PY_UBUNTU="python-3.13.16-armv7l-ubuntu2004.tar.xz"
-PREBUILT_PY_UBUNTU_SHA256="8da85ce784de23f6fe4518e776442b84e60450cd65bdf013298320f5b9aa91d0"
-PREBUILT_WHEELS_UBUNTU="moonraker-v0.11.0-wheels-cp313-armv7l-ubuntu2004.tar"
-PREBUILT_WHEELS_UBUNTU_SHA256="e49cd1d66f6c157a7cf27c19a8eaeaa7ef02ebaac31377e70991035c484325bc"
-
 set -e
 # Say where an unexpected failure stopped the install.
 trap 'printf "\033[1;31mERROR:\033[0m \"%s\" failed at line %s\n" "$BASH_COMMAND" "$LINENO" >&2' ERR
@@ -62,7 +47,6 @@ MR_ENV="${HOME}/moonraker-env"
 DATA_DIR="${HOME}/printer_data"
 BUILD_DIR="${HOME}/.cache/flsun_moonraker"
 CONF="${DATA_DIR}/config/moonraker.conf"
-CA_BUNDLE="/etc/ssl/certs/ca-certificates.crt"
 
 # Compiler and linker; FLSun deleted their files but left them marked
 # installed, so they are reinstalled rather than installed.
@@ -98,16 +82,11 @@ die() { printf '\033[1;31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 # for which ~/printer_data is made from links (nothing of FLSun's moves).
 UBUNTU=""
 grep -qs '^ID=ubuntu' /etc/os-release && UBUNTU=1
-# The V400 (Ubuntu) uses its own prebuilt files; the ones at the top are the
-# T1 family's Debian 10 build and won't run here. If the download fails or the
+# The prebuilt files for this printer's system. If the download fails or the
 # prebuilt Python doesn't run, the Python section still falls back to building
 # from source, and FROM_SOURCE=1 forces that fallback.
-if [ -n "$UBUNTU" ]; then
-    PREBUILT_PY="$PREBUILT_PY_UBUNTU"
-    PREBUILT_PY_SHA256="$PREBUILT_PY_UBUNTU_SHA256"
-    PREBUILT_WHEELS="$PREBUILT_WHEELS_UBUNTU"
-    PREBUILT_WHEELS_SHA256="$PREBUILT_WHEELS_UBUNTU_SHA256"
-fi
+# shellcheck source=prebuilt.sh
+. "${REPO_DIR}/prebuilt.sh"
 bash "${REPO_DIR}/legacy_layout.sh" setup moonraker
 LEGACY=""
 [ -f "${DATA_DIR}/.deltakit_legacy_layout" ] && LEGACY=1
@@ -248,18 +227,6 @@ python_ok() {
         && [ "$("$PY_BIN" -c 'import platform; print(platform.python_version())')" = "$PY_VERSION" ]
 }
 
-# Downloads a release asset to $2 unless it's already there, and checks it.
-fetch_prebuilt() {
-    [ -z "$FROM_SOURCE" ] || return 1
-    mkdir -p "$BUILD_DIR"
-    if ! echo "${2}  ${BUILD_DIR}/${1}" | sha256sum -c --status 2> /dev/null; then
-        curl -fsSL --cacert "$CA_BUNDLE" -o "${BUILD_DIR}/${1}" "${PREBUILT_URL}/${1}" \
-            || { msg "Couldn't download ${1}"; return 1; }
-        echo "${2}  ${BUILD_DIR}/${1}" | sha256sum -c --status \
-            || { msg "${1} failed its checksum"; return 1; }
-    fi
-}
-
 if ! python_ok && fetch_prebuilt "$PREBUILT_PY" "$PREBUILT_PY_SHA256"; then
     msg "Installing prebuilt Python ${PY_VERSION}"
     sudo tar -xJf "${BUILD_DIR}/${PREBUILT_PY}" -C /
@@ -330,23 +297,19 @@ if [ ! -x "${NEW_ENV}/bin/python" ] \
     rm -rf "$NEW_ENV"
     "$PY_BIN" -m venv "$NEW_ENV"
 fi
-# Prebuilt packages save compiling Pillow and the others. pip takes them
-# where the versions match and downloads or builds the rest.
-wheels=()
-if fetch_prebuilt "$PREBUILT_WHEELS" "$PREBUILT_WHEELS_SHA256"; then
-    rm -rf "${BUILD_DIR}/wheelhouse"
-    tar -xf "${BUILD_DIR}/${PREBUILT_WHEELS}" -C "$BUILD_DIR"
-    wheels=(--find-links "${BUILD_DIR}/wheelhouse")
+# Prebuilt packages save compiling Pillow and the others, now and in later
+# Moonraker updates: the venv's pip.conf points pip at them.
+if bash "${REPO_DIR}/keep_packages.sh" "$NEW_ENV" && [ -f "${NEW_ENV}/pip.conf" ]; then
     msg "Installing Moonraker's Python packages"
 else
     msg "Installing Moonraker's Python packages (Pillow and others compile here)"
 fi
 "${NEW_ENV}/bin/pip" install -q --upgrade pip
 # requirements.txt's --find-links is relative to the scripts folder.
-(cd "${NEW_DIR}/scripts" && "${NEW_ENV}/bin/pip" install -q "${wheels[@]}" -r moonraker-requirements.txt) \
+(cd "${NEW_DIR}/scripts" && "${NEW_ENV}/bin/pip" install -q -r moonraker-requirements.txt) \
     || die "pip failed to install Moonraker's packages"
 # Moonraker converts FLSun's LMDB database to SQLite on first start.
-"${NEW_ENV}/bin/pip" install -q "${wheels[@]}" lmdb || die "pip failed to install lmdb"
+"${NEW_ENV}/bin/pip" install -q lmdb || die "pip failed to install lmdb"
 sudo rm -rf "$BUILD_DIR"
 
 # Plugins link their Moonraker components into the components folder.

@@ -12,7 +12,7 @@
 # A Python build from one OS will not run on the other (different glibc),
 # and wheels built on one link that OS's libraries, so each family needs
 # its own assets. Upload them to the release PREBUILT_URL points at and set
-# the matching hashes in install.sh; the hashes are printed at the end.
+# the matching hashes in prebuilt.sh; the hashes are printed at the end.
 
 set -e
 
