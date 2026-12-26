@@ -39,15 +39,15 @@ Moonraker components that plugins link into `~/moonraker/moonraker/components` (
 
 ## Install
 
-With [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater): set `flsun_moonraker: yes` in `deltakit_plugins.cfg`, or run `ENABLE_PLUGIN NAME=flsun_moonraker`. [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper) needs this plugin's Python and compiler, so install this one first, or turn both on at the same time.
+With [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater): set `deltakit-moonraker: yes` in `deltakit_plugins.cfg`, or run `ENABLE_PLUGIN NAME=deltakit-moonraker`. [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper) needs this plugin's Python and compiler, so install this one first, or turn both on at the same time.
+
+**Install [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater) first.** This plugin is meant to be used with it. FLSun's system image can't reach GitHub as shipped (wrong clock, missing certificate links, no https support in git). DeltaKit Updater fixes that, sets the clock at every boot and keeps the fixes in place. Without it, this plugin can't be downloaded or updated.
 
 By hand: the printer must be idle. The install takes about 10 minutes, or about 45 when building from source, and Moonraker is down only for the last minute or so.
 
 SSH into the printer as `pi` (the default password is `1`), then:
 
 ```sh
-sudo ntpdate -u -b time.google.com
-curl -fsSL --cacert /etc/ssl/certs/ca-certificates.crt https://raw.githubusercontent.com/DIEHARDave/deltakit-moonraker/main/prepare.sh | bash
 cd ~
 git clone https://github.com/DIEHARDave/deltakit-moonraker.git deltakit-moonraker
 printf '#!/bin/sh
@@ -59,7 +59,7 @@ tail -f ~/printer_data/logs/deltakit-moonraker.log
 
 When the log ends with `Done.`, press Ctrl+C and remove the password file with `rm ~/.pw`.
 
-The first two commands set the clock and repair certificates and git so that `git clone` works. `nohup` keeps the install going if the SSH session drops, and `tail` follows it (Ctrl+C stops following, not the install). The installer uses `sudo`, and a build from source outlasts sudo's 15-minute password cache, so `SUDO_ASKPASS` hands it `pi`'s password (change the `1` if you changed it). If you'd rather type it, run `~/deltakit-moonraker/install.sh` on its own and stay connected; it asks when it needs it.
+`nohup` keeps the install going if the SSH session drops, and `tail` follows it (Ctrl+C stops following, not the install). The installer uses `sudo`, and a build from source outlasts sudo's 15-minute password cache, so `SUDO_ASKPASS` hands it `pi`'s password (change the `1` if you changed it). If you'd rather type it, run `~/deltakit-moonraker/install.sh` on its own and stay connected; it asks when it needs it.
 
 The installer can be run again at any time. Finished steps, such as the Python build, are skipped, and Moonraker stays at whatever version the update manager last installed. `MOONRAKER_REF=<tag or branch>` before the command switches Moonraker to that version.
 

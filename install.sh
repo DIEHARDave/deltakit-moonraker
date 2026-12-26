@@ -114,7 +114,7 @@ LEGACY=""
 [ -d "${DATA_DIR}/config" ] || die "${DATA_DIR}/config not found"
 
 # For unattended runs: SUDO_ASKPASS=<script that prints pi's password>
-# makes every sudo here, and in prepare.sh, ask it instead of the terminal.
+# makes every sudo here ask it instead of the terminal.
 if [ -n "$SUDO_ASKPASS" ]; then
     sudo() { command sudo -A "$@"; }
     export -f sudo
@@ -132,10 +132,6 @@ esac
 # Steps 1 and 2 on the T1's Debian 10, up to the Python section. The V400's
 # Ubuntu needs none of these repairs: see the else branch there.
 if [ -z "$UBUNTU" ]; then
-
-# Clock, certificates and git https support, shared with the other FLSun
-# plugins; see prepare.sh.
-"${REPO_DIR}/prepare.sh"
 
 # ---------------------------------------------------------------- apt
 if ! grep -qs archive.debian.org /etc/apt/sources.list; then
