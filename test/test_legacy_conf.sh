@@ -31,7 +31,8 @@ export HOME; HOME="$(mktemp -d)"
 P1="$HOME/klipper_config/printer_1"
 mkdir -p "$P1" "$HOME/klipper_logs" "$HOME/gcode_files" "$HOME/.moonraker_database_1" \
     "$HOME/moonraker/moonraker/components" "$HOME/moonraker-env/bin"
-echo "[mcu]" > "$P1/printer.cfg"
+# What legacy_layout.sh knows a V400 by
+printf '[tmc2209 stepper_a]\n[printer]\nprint_radius: 152\n' > "$P1/printer.cfg"
 sed "s|/home/pi|$HOME|g; s|^port: 7125|port: 17125|" "$REPO/test/v400/moonraker.conf" > "$P1/moonraker.conf"
 echo "FLSun's last good config" > "$P1/.moonraker.conf.bkp"
 if [ -n "$FLSUN_DB" ]; then cp -a "$FLSUN_DB"/. "$HOME/.moonraker_database_1/"; else echo db > "$HOME/.moonraker_database_1/data.mdb"; fi
